@@ -28,14 +28,23 @@ main() {
   fi
   exit 1
 }
-# Seite ueber HTTPS abrufen; beim ersten Start dauert das Zertifikat etwas
+# Seite ueber HTTPS abrufen; beim ersten Start dauert das Zertifikat etwas.
+# Erst ganz laden, dann vergleichen: "curl | grep -q" bricht sonst zufaellig mit Fehler 23 ab.
 pruefe() {
-  local i
-  for i in $(seq 1 45); do
-    curl -fsS --max-time 5 --resolve www.kurm.de:443:127.0.0.1 https://www.kurm.de/ 2>/dev/null | grep -q '<title>kurm.de' \
-      && curl -fsS -o /dev/null --max-time 5 --resolve kurm.de:443:127.0.0.1 https://kurm.de/ 2>/dev/null && return 0
+  local ende=$((SECONDS + 90)) seite grund=""
+  while [ "$SECONDS" -lt "$ende" ]; do
+    if ! seite=$(curl -fsS --max-time 5 --resolve www.kurm.de:443:127.0.0.1 https://www.kurm.de/ 2>&1); then
+      grund="www.kurm.de: $seite"
+    elif [[ $seite != *"<title>kurm.de"* ]]; then
+      grund="www.kurm.de liefert einen anderen Inhalt"
+    elif ! seite=$(curl -fsS -o /dev/null --max-time 5 --resolve kurm.de:443:127.0.0.1 https://kurm.de/ 2>&1); then
+      grund="kurm.de: $seite"
+    else
+      return 0
+    fi
     sleep 2
   done
+  echo "Pruefung nach 90 Sekunden nicht bestanden. Letzter Grund: $grund"
   return 1
 }
 main "$@"
