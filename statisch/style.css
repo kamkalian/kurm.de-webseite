@@ -1,0 +1,177 @@
+/* kurm.de – das Haus der Familie Kurm */
+:root {
+  --himmel: #85bff2;
+  --dach: #96514f;
+  --wand: #a88d74;
+  --fundament: #8f7863;
+  --tuer: #3a525f;
+  --tuer-text: #a2f1ff;
+  --blau: #1f2080;
+  --text: #555;
+  --gras: #6f9a52;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--himmel);
+  color: var(--text);
+  font: 1.0625rem/1.7 "Open Sans", Arial, sans-serif;
+}
+img { display: block; max-width: 100%; }
+a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* ---------- Haus ---------- */
+.haus { width: min(60rem, 94%); margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+
+.dach { position: relative; height: 11rem; }
+.dach::before { /* Dachfläche */
+  content: "";
+  position: absolute; inset: 3.5rem 0 0;
+  background: var(--dach);
+  clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
+}
+.rohr { /* kleines Rohr: Fernwärme, kein Kamin */
+  position: absolute; right: 18%; top: 2.6rem;
+  width: .5rem; height: 1rem;
+  background: linear-gradient(90deg, #eef1f3, #929ca4);
+}
+.rohr::before { /* Abdeckung */
+  content: ""; position: absolute; left: -.2rem; right: -.2rem; top: -.2rem; height: .25rem;
+  background: #77828b; border-radius: .15rem .15rem 0 0;
+}
+.logo { position: absolute; left: 13%; top: 4.6rem; }
+.logo img { width: 300px; height: auto; }
+
+.waende { flex: 1; display: flex; flex-direction: column; background: var(--wand); box-shadow: 0 0 1.5rem rgb(0 0 0 / .22); }
+.traufe { height: .75rem; background: #fff; box-shadow: 0 .4rem .8rem rgb(0 0 0 / .25); }
+.etage { padding: 2.25rem clamp(1rem, 3.5%, 2rem); }
+.etage + .etage { border-top: 6px solid #fff; }
+h1, h2 { margin: 0; font-weight: 400; line-height: 1.25; }
+h2 { color: #fff; font-size: 1.85rem; text-align: center; margin-bottom: 1.75rem; }
+
+/* ---------- Willkommen ---------- */
+.familienbild { width: 100%; height: auto; border-radius: 10px 10px 0 0; }
+.willkommen { background: #fff; padding: 1.75rem clamp(1.25rem, 4%, 2.25rem); }
+.willkommen h1 { font-size: 1.5rem; color: var(--blau); }
+.willkommen p { margin: .75rem 0 0; max-width: 42rem; }
+
+/* ---------- Solar-Vordach (Trenner) ---------- */
+.solardach { --rand: clamp(1rem, 3.5%, 2rem); display: block; width: calc(100% - 2 * var(--rand)); height: clamp(4rem, 9.5vw, 5.75rem); margin: 0 auto; }
+.solardach path { vector-effect: non-scaling-stroke; }
+.solardach .strebe { fill: none; stroke: #eee9e2; stroke-width: 3px; stroke-linejoin: round; }
+.solardach .zellen { fill: none; stroke: #c5d3e2; stroke-opacity: .2; stroke-width: 1px; }
+.solardach .schein { opacity: 0; mix-blend-mode: screen; }
+
+/* ---------- Stammbaum ----------
+   Drei Spalten. Die Eltern stehen jeweils genau über ihren Kindern. */
+.stammbaum {
+  --luecke: clamp(.9rem, 5vw, 3rem);
+  --linie: 3px solid #fff;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--luecke);
+  max-width: 40rem;
+  margin: 0 auto;
+}
+.paar {
+  grid-column: span 2;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--luecke);
+}
+.paar::before { /* Verbindung zwischen den Partnern */
+  content: ""; position: absolute; top: 35%;
+  left: calc(50% - var(--luecke) / 2); width: var(--luecke);
+  border-top: var(--linie);
+}
+.paar::after { /* Linie hinunter zu den Kindern */
+  content: ""; position: absolute; top: 35%; bottom: 0;
+  left: calc(50% - 1.5px); border-left: var(--linie);
+}
+.zweig { /* verteilt die Linie auf zwei Kinder */
+  position: relative; grid-column: span 2; height: 2.5rem;
+}
+.zweig::before {
+  content: ""; position: absolute; left: calc(50% - 1.5px); top: 0; height: 1.25rem;
+  border-left: var(--linie);
+}
+.zweig::after {
+  content: ""; position: absolute; top: 1.25rem; bottom: 0;
+  left: calc((100% - var(--luecke)) / 4 - 1.5px); right: calc((100% - var(--luecke)) / 4 - 1.5px);
+  border: var(--linie); border-bottom: 0;
+}
+.ab-1 { grid-column: 1 / span 2; }
+.ab-2 { grid-column: 2 / span 2; }
+.spalte-1 { grid-column: 1; }
+.spalte-2 { grid-column: 2; }
+
+.person { margin: 0; background: #fff; border-radius: 10px 10px 0 0; box-shadow: 0 .5rem 0 -.1rem var(--fundament); }
+.person img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px 10px 0 0; }
+.person figcaption { padding: .7rem .4rem .8rem; text-align: center; line-height: 1.35; }
+.person strong { display: block; font-weight: 400; font-size: clamp(1rem, 3.6vw, 1.4rem); color: #333; }
+.person time { font-size: clamp(.75rem, 3vw, 1rem); }
+
+/* ---------- Links ---------- */
+.links ul {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem;
+}
+.links li { grid-column: span 2; }
+.links .breit { grid-column: span 3; }
+.links a {
+  display: flex; align-items: center; gap: .85rem;
+  height: 100%; padding: .9rem;
+  background: #fff; color: var(--text); border-radius: 10px;
+  box-shadow: 0 .25rem .6rem rgb(0 0 0 / .22);
+  text-decoration: none; line-height: 1.35;
+  transition: transform .2s, box-shadow .2s;
+}
+.links svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.links .symbol { width: 3rem; height: 3rem; padding: .6rem; border-radius: 10px; background: var(--farbe, var(--tuer)); color: #fff; }
+.links .text { flex: 1; min-width: 0; font-size: .95rem; }
+.links strong { display: block; font-size: 1.1rem; color: var(--blau); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.links .pfeil { width: 1.5rem; height: 1.5rem; color: var(--blau); stroke-width: 2.2; }
+.links a:hover, .links a:focus-visible { transform: translateY(-3px); box-shadow: 0 .6rem 1.1rem rgb(0 0 0 / .3); }
+.links a:hover strong { text-decoration-thickness: 2px; }
+.links a:active { transform: none; }
+
+/* Dezente Bewegung, die der Reihe nach durch die Pfeile läuft */
+@media (prefers-reduced-motion: no-preference) {
+  .links .pfeil { animation: stups 7s ease-in-out calc(var(--nr) * .35s + 1s) infinite; }
+  .links a:hover .pfeil { animation: stups-hover .8s ease-in-out infinite; }
+}
+@keyframes stups { 0%, 12%, 100% { transform: none; } 4% { transform: translateX(5px); } 8% { transform: translateX(-1px); } }
+@keyframes stups-hover { 50% { transform: translateX(5px); } }
+
+/* ---------- Fundament und Wiese ---------- */
+.fundament {
+  background: var(--fundament); border-top: 6px solid #fff;
+  padding: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 2rem;
+}
+.fundament a { color: #fff; padding: .4rem; }
+.wiese { height: 3.5rem; background: var(--gras); }
+
+/* ---------- Impressum / Datenschutz ---------- */
+.textseite { flex: 1; }
+.textseite article { background: #fff; padding: 1.75rem clamp(1.25rem, 5%, 2.5rem); border-radius: 10px; overflow-wrap: anywhere; }
+.textseite h1 { color: var(--blau); font-size: 1.75rem; }
+.textseite h2 { color: #333; font-size: 1.2rem; text-align: left; margin: 1.75rem 0 .4rem; }
+.textseite p { margin: .5rem 0; }
+.textseite article a { color: var(--blau); }
+
+@media (max-width: 40rem) {
+  .haus { width: 92%; }
+  .dach { height: 8.5rem; }
+  .dach::before { inset: 2.75rem 0 0; }
+  .rohr { width: .4rem; height: .8rem; top: 2.05rem; }
+  .logo { left: 12%; top: 3.75rem; }
+  .logo img { width: min(230px, 58vw); }
+  .etage { padding-block: 1.5rem; }
+  .links ul { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .links li, .links .breit { grid-column: auto; }
+}

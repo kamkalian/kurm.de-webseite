@@ -1,0 +1,27 @@
+name: kurm
+services:
+  webseite:
+    build: .
+    image: kurm-webseite:aktuell
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      KURM_OPTIONEN: ${KURM_OPTIONEN:-}
+      KURM_LOGWECHSEL: ${KURM_LOGWECHSEL:-roll_at 00:00}
+    volumes:
+      - zertifikate:/data
+      - protokolle:/var/log/caddy
+    tmpfs:
+      - /config
+      - /tmp
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+volumes:
+  zertifikate:
+  protokolle:

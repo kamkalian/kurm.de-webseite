@@ -1,0 +1,68 @@
+{
+	admin off
+	servers {
+		protocols h1 h2
+	}
+	{$KURM_OPTIONEN}
+}
+
+(seite) {
+	root * /srv
+	encode zstd gzip
+
+	# Alte WordPress-Adressen
+	redir /familie / 301
+	redir /familie/ / 301
+	redir /impressum /impressum.html 301
+	redir /impressum/ /impressum.html 301
+	redir /datenschutzerklaerung /datenschutz.html 301
+	redir /datenschutzerklaerung/ /datenschutz.html 301
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+		Cache-Control "no-cache"
+		-Server
+	}
+	file_server
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
+
+(protokoll) {
+	# Nur die Angaben, die in der Datenschutzerklaerung stehen, und hoechstens 14 Tage
+	log {
+		output file /var/log/caddy/zugriffe.log {
+			{$KURM_LOGWECHSEL:roll_at 00:00}
+			roll_keep 13
+			roll_keep_for 312h
+		}
+		format filter {
+			request>headers delete
+			request>tls delete
+			resp_headers delete
+		}
+	}
+	log_append vorherige_seite {header.Referer}
+	log_append browser {header.User-Agent}
+}
+
+www.kurm.de {
+	import protokoll
+	header Strict-Transport-Security "max-age=15552000"
+	import seite
+}
+
+kurm.de {
+	import protokoll
+	header -Server
+	redir https://www.kurm.de{uri} 301
+}
+
+# Vorschau am PC und Selbsttest des Containers, von aussen nicht erreichbar
+http://localhost:8080, http://127.0.0.1:8081 {
+	import seite
+}

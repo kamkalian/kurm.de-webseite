@@ -1,0 +1,41 @@
+#!/bin/bash
+# Holt den neusten Stand von GitHub, baut den Container neu und prueft ihn.
+# Klappt etwas nicht, laeuft die bisherige Fassung weiter.
+main() {
+  set -uo pipefail
+  [ "$(id -u)" != 0 ] || { echo "Bitte als Benutzer kurm starten, ohne sudo."; exit 1; }
+  cd /opt/kurm.de || exit 1
+  exec 9</opt/kurm.de/compose.yml; flock -n 9 || { echo "Es laeuft schon ein Update."; exit 1; }
+
+  git pull --ff-only || { echo "FEHLER: GitHub nicht erreichbar oder Dateien auf dem Server geaendert. Nichts geaendert."; exit 1; }
+  echo "Stand: $(git log -1 --format='%h %s (%cd)' --date=format:'%d.%m.%Y %H:%M')"
+
+  sudo docker image tag kurm-webseite:aktuell kurm-webseite:vorher 2>/dev/null
+  if ! sudo docker compose build --pull; then
+    echo "FEHLER: Der Container liess sich nicht bauen. Die bisherige Seite laeuft weiter."; exit 1
+  fi
+  if sudo docker compose up -d --wait --wait-timeout 60 && pruefe; then
+    sudo docker image prune -f >/dev/null
+    echo "UPDATE-FERTIG"; exit 0
+  fi
+  echo "FEHLER: Die neue Fassung laeuft nicht richtig:"
+  sudo docker compose logs --tail 15
+  if sudo docker image tag kurm-webseite:vorher kurm-webseite:aktuell 2>/dev/null \
+     && sudo docker compose up -d --no-build --force-recreate --wait --wait-timeout 60 && pruefe; then
+    echo "Die vorherige Fassung laeuft wieder."
+  else
+    echo "ACHTUNG: Auch die vorherige Fassung laeuft nicht."
+  fi
+  exit 1
+}
+# Seite ueber HTTPS abrufen; beim ersten Start dauert das Zertifikat etwas
+pruefe() {
+  local i
+  for i in $(seq 1 45); do
+    curl -fsS --max-time 5 --resolve www.kurm.de:443:127.0.0.1 https://www.kurm.de/ 2>/dev/null | grep -q '<title>kurm.de' \
+      && curl -fsS -o /dev/null --max-time 5 --resolve kurm.de:443:127.0.0.1 https://kurm.de/ 2>/dev/null && return 0
+    sleep 2
+  done
+  return 1
+}
+main "$@"
