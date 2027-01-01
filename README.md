@@ -1,6 +1,6 @@
 # kurm.de
 
-Die Webseite der Familie Kurm als Docker-Container. Dieses Repo ist privat.
+Die Webseite der Familie Kurm als Docker-Container.
 
 | Datei | Inhalt |
 |---|---|
@@ -31,6 +31,7 @@ Dann http://localhost:8080 öffnen.
 
 ## Gut zu wissen
 
+- Das Repo ist öffentlich: keine Passwörter, Schlüssel oder privaten Dateien hineinlegen.
 - Das HTTPS-Zertifikat holt und erneuert Caddy selbst.
 - Zugriffsprotokolle werden nach 14 Tagen gelöscht, wie in der Datenschutzerklärung angegeben.
 - Auf dem Server liegt das Repo in `/opt/kurm.de`. Dort nichts von Hand ändern, sonst bricht das Update ab.
